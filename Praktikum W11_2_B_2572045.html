@@ -1,0 +1,298 @@
+<!--2572045-Yosia Krisanusama-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDoList - 2572045</title>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .container {
+            max-width: 500px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px lightgrey;
+            margin: auto;
+        }
+
+        .input-group {
+            margin-bottom: 5px;
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .input-group input {
+            width: 75%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 6px 12px;
+            cursor: pointer;
+            border: none;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        #btnTambah {
+            background: #28a745;
+            padding: 8px 16px;
+        }
+
+        #btnTambah:hover {
+            background: #218838;
+        }
+
+        .danger {
+            color: red;
+            font-weight: bold;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 10px 20px;
+            background: #fff3cd;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #e9ecef;
+        }
+
+        td button {
+            margin-right: 0;
+        }
+
+        li button {
+            margin-right: 5px;
+        }
+
+        .btn-done {
+            background-color: #007bff;
+        }
+
+        .btn-done:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-edit,
+        .btn-submit {
+            background-color: #ffc107;
+            color: black;
+        }
+
+        .btn-edit:hover,
+        .btn-submit:hover {
+            background-color: #e0a800;
+        }
+
+        .btn-delete {
+            background-color: #dc3545;
+        }
+
+        .btn-delete:hover {
+            background-color: #c82333;
+        }
+
+        h3 {
+            margin-top: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+            font-size: 18px;
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .tercoret {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .edit-input {
+            flex-grow: 1;
+            margin-right: 15px;
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>My To Do List</h2>
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Tambah tugas..." maxlength="40">
+            <button id="btnTambah">Tambah</button>
+        </div>
+
+        <h3>Belum Selesai</h3>
+        <ul id="taskList">
+        </ul>
+
+        <h3>Sudah Selesai (Riwayat)</h3>
+        <table id="completedTable">
+            <thead>
+                <tr>
+                    <th>Nama Tugas</th>
+                    <th style="width: 100px; text-align: center;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+
+    <footer>
+        <strong>&copy; 2026 2572045 - Yosia Krisanusama. All rights reserved.</strong>
+    </footer>
+
+    <script>
+        $(document).ready(function () {
+
+            $('#btnTambah').on('click', function () {
+                let taskText = $.trim($('#taskInput').val());
+
+                if (taskText === '') {
+                    alert('Tugas tidak boleh kosong!');
+                    return;
+                }
+
+                let liContent = `
+          <li style="display: none;">
+            <span class="task-text">${taskText}</span>
+            <div class="action-buttons">
+              <button class="btn-edit">Edit</button>
+              <button class="btn-done">Selesai</button>
+            </div>
+          </li>
+        `;
+
+                $('#taskList').append(liContent);
+                $('#taskList li').last().slideDown('fast');
+
+                $('#taskInput').val('');
+            });
+
+            $('#taskInput').on('keypress', function (e) {
+                if (e.which === 13) {
+                    $('#btnTambah').click();
+                }
+            });
+
+            $(document).on('click', '.btn-edit', function () {
+                let $li = $(this).closest('li');
+                let $span = $li.find('.task-text');
+                let currentText = $span.text();
+
+                let $input = $('<input>', {
+                    type: 'text',
+                    class: 'edit-input',
+                    value: currentText
+                });
+
+                $span.replaceWith($input);
+
+                $(this).removeClass('btn-edit').addClass('btn-submit').text('Submit');
+
+                $input.focus();
+            });
+
+            $(document).on('click', '.btn-submit', function () {
+                let $li = $(this).closest('li');
+                let $input = $li.find('.edit-input');
+                let newText = $.trim($input.val());
+
+                if (newText === '') {
+                    alert('Tugas tidak boleh kosong!');
+                    return;
+                }
+
+                let $span = $('<span>', { class: 'task-text', text: newText });
+                $input.replaceWith($span);
+
+                $(this).removeClass('btn-submit').addClass('btn-edit').text('Edit');
+            });
+
+            $(document).on('click', '.btn-done', function () {
+                let $li = $(this).closest('li');
+
+                let taskText = $li.find('.task-text').length > 0
+                    ? $li.find('.task-text').text()
+                    : $li.find('.edit-input').val();
+
+                let trContent = `
+          <tr style="display: none;">
+            <td class="tercoret">${taskText}</td>
+            <td style="text-align: center;">
+              <button class="btn-delete">Hapus</button>
+            </td>
+          </tr>
+        `;
+
+                let $tr = $(trContent);
+                $('#completedTable tbody').append($tr);
+                $tr.fadeIn('fast');
+
+                $li.slideUp('fast', function () {
+                    $(this).remove();
+                });
+            });
+
+            $(document).on('click', '.btn-delete', function () {
+                let $tr = $(this).closest('tr');
+
+                $tr.fadeOut('fast', function () {
+                    $(this).remove();
+                });
+            });
+
+        });
+    </script>
+</body>
+
+</html>
